@@ -1,4 +1,5 @@
 'use strict';
+let liveTimer=null;
 (function(){
 const CATEGORY_STYLES={Finance:'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70',Education:'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800/70','Crime & Legal':'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300 border-rose-200 dark:border-rose-800/70','Court Case':'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800/70',Politics:'bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300 border-purple-200 dark:border-purple-800/70','Tech & Science':'bg-cyan-100 text-cyan-800 dark:bg-cyan-950/70 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/70',Health:'bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300 border-teal-200 dark:border-teal-800/70',Sports:'bg-orange-100 text-orange-800 dark:bg-orange-950/70 dark:text-orange-300 border-orange-200 dark:border-orange-800/70',International:'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/70',General:'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'};
 const BOOKMARK_KEY='news-agent-bookmarks';
@@ -61,21 +62,17 @@ async function loadDigest(){
   const eb=$('emptyBanner');
   if(!currentDigest||currentDigest.empty){eb.classList.remove('hidden');eb.classList.add('flex');$('lastUpdatedText').textContent='—';$('statusBadge').textContent=currentDigest?'No briefing yet':'Offline / error';}
   else{eb.classList.add('hidden');eb.classList.remove('flex');$('lastUpdatedText').textContent=currentDigest.lastUpdatedIST||'—';const ai=currentDigest.aiConfigured;const db=currentDigest.storageBackend;$('statusBadge').textContent=(ai?'✨ AI on':'AI off')+' · '+(db==='memory'?'memory storage':'DB storage');}
-  updateBookmarkCount();renderAll();
+  updateBookmarkCount();renderAll();{var ls2=$('liveStatus'); if(ls2) ls2.textContent = (currentDigest&&currentDigest.refreshing) ? 'fetching fresh news...' : ''; }
 }
-function openModal(){$('refreshModal').classList.remove('hidden');const saved=sessionStorage.getItem('news-cron-secret');if(saved)$('cronSecretInput').value=saved;$('cronSecretInput').focus();}
-function closeModal(){$('refreshModal').classList.add('hidden');$('refreshError').classList.add('hidden');}
-async function submitRefresh(e){e.preventDefault();const secret=$('cronSecretInput').value.trim();const err=$('refreshError');err.classList.add('hidden');$('submitRefreshBtn').disabled=true;$('submitRefreshBtn').textContent='Fetching news… (30–60s)';try{const res=await fetch('/api/trigger-daily-digest',{method:'POST',headers:{'Content-Type':'application/json','X-Cron-Secret':secret}});const data=await res.json();if(!res.ok)throw new Error(data.error||'Refresh failed ('+res.status+')');if($('rememberSecretCheckbox').checked)sessionStorage.setItem('news-cron-secret',secret);else sessionStorage.removeItem('news-cron-secret');closeModal();await loadDigest();}catch(ex){err.textContent=ex.message;err.classList.remove('hidden');}finally{$('submitRefreshBtn').disabled=false;$('submitRefreshBtn').textContent='Run Refresh';}}
 document.addEventListener('DOMContentLoaded',()=>{
   updateThemeUI();updateBookmarkCount();
   ['themeToggle','themeToggleMobile'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',toggleTheme);});
-  ['refreshBtn','refreshBtnMobile','emptyRefreshBtn'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',openModal);});
-  $('closeModalBtn').addEventListener('click',closeModal);$('cancelModalBtn').addEventListener('click',closeModal);
-  $('refreshModal').addEventListener('click',e=>{if(e.target===$('refreshModal'))closeModal();});
-  $('refreshForm').addEventListener('submit',submitRefresh);
   const si=$('searchInput');si.addEventListener('input',()=>{searchQuery=si.value.trim();$('clearSearchBtn').classList.toggle('hidden',!si.value);renderColumns();});
   $('clearSearchBtn').addEventListener('click',()=>{si.value='';searchQuery='';$('clearSearchBtn').classList.add('hidden');renderColumns();si.focus();});
   $('savedOnlyToggle').addEventListener('change',e=>{savedOnly=e.target.checked;renderColumns();});
+  function liveTick(){ if(document.hidden) return; loadDigest(); }
+  liveTimer=setInterval(liveTick, 60*60*1000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) liveTick(); });
   loadDigest();
 });
 })();

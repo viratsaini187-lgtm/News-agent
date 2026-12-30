@@ -1,4 +1,5 @@
-import hmac
+import asyncio, hmac
+from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Header, Request
@@ -7,6 +8,29 @@ from fastapi.staticfiles import StaticFiles
 from .config import PORT, ALLOWED_CATEGORIES, COLUMNS, CRON_SECRET, DATABASE_URL, GEMINI_API_KEY
 from .storage import load_latest_digest
 from .digest_service import trigger_daily_digest
+
+STALE_SECONDS = 60 * 60  # auto-refresh at most once per hour (live for ~1 hour)
+_refresh_task = None
+
+async def _run_refresh():
+    try:
+        await trigger_daily_digest()
+    except Exception as e:
+        print(f'[AutoRefresh] failed: {e}')
+
+def maybe_schedule_refresh(data):
+    global _refresh_task
+    if _refresh_task is not None and not _refresh_task.done():
+        return
+    stale = True
+    if data and data.get('generatedAt'):
+        try:
+            gen = datetime.fromisoformat(str(data['generatedAt']).replace('Z', '+00:00'))
+            stale = (datetime.now(timezone.utc) - gen).total_seconds() > STALE_SECONDS
+        except Exception:
+            stale = True
+    if stale:
+        _refresh_task = asyncio.create_task(_run_refresh())
 
 BASE = Path(__file__).resolve().parent.parent
 PUBLIC = BASE / "public"
@@ -34,9 +58,10 @@ async def health():
 @app.get("/api/digest")
 async def digest():
     data, backend = await load_latest_digest()
+    maybe_schedule_refresh(data)  # live mode: self-refresh in background when stale
     if not data:
-        return empty_digest(backend)
-    return {"empty": False, "storageBackend": backend, "categories": ALLOWED_CATEGORIES, **data}
+        return {**empty_digest(backend), 'refreshing': True}
+    return {"empty": False, "storageBackend": backend, "categories": ALLOWED_CATEGORIES, 'refreshing': bool(_refresh_task and not _refresh_task.done()), **data}
 
 def provided_secret(request: Request, x_cron_secret: str | None, authorization: str | None):
     if x_cron_secret:
