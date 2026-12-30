@@ -1,0 +1,39 @@
+name: Daily News Digest (6 AM IST)
+
+on:
+  schedule:
+    # GitHub cron is UTC. 00:20 UTC = 05:50 IST.
+    # GitHub's schedule timezone syntax is not officially supported on all runners,
+    # so the UTC equivalent of 05:50 IST is used. "50 5 * * *" with timezone: Asia/Kolkata
+    # is shown in the spec; runners may ignore the timezone key.
+    - cron: '50 5 * * *'
+      timezone: 'Asia/Kolkata'
+    - cron: '20 0 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake Render service and trigger digest
+        env:
+          RENDER_URL: ${{ secrets.RENDER_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$RENDER_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::Set RENDER_URL and CRON_SECRET repo secrets."
+            exit 1
+          fi
+          BASE=${RENDER_URL%/}
+          echo "Waking service at $BASE ..."
+          for i in 1 2 3 4 5 6; do
+            curl -fsS --max-time 60 "$BASE/api/health" && break
+            echo "attempt $i: not awake yet, waiting 20s..."
+            sleep 20
+          done
+          echo "Triggering daily digest..."
+          curl -fsS --max-time 300 -X POST "$BASE/api/trigger-daily-digest" \
+            -H "X-Cron-Secret: $CRON_SECRET" \
+            -H "Content-Type: application/json"
+          echo ""
+          echo "Done. Digest generated."

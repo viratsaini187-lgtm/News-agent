@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily News Agent — Student Morning Briefing</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','-apple-system','Segoe UI','Roboto','sans-serif']}}}};
+(function(){var s=localStorage.getItem('news-agent-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(!s&&d))document.documentElement.classList.add('dark');})();
+</script>
+<style>.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}</style>
+</head>
+<body class="min-h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+<header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+  <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold text-sm shadow-sm">DN</span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Daily News Agent</h1>
+          <span class="hidden sm:inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/70 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70">6:00 AM IST Briefing</span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>Last Updated: <strong id="lastUpdatedText" class="text-slate-700 dark:text-slate-200 font-medium">Loading...</strong></span>
+          <span id="statusBadge" class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Checking status...</span>
+          <span id="bookmarkCount" class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">🔖 0 saved</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-2 lg:hidden">
+        <button id="themeToggleMobile" type="button" aria-label="Toggle dark mode" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"><span class="theme-icon"></span></button>
+        <button id="refreshBtnMobile" type="button" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Refresh</button>
+      </div>
+    </div>
+    <div class="hidden lg:flex items-center gap-2.5">
+      <button id="themeToggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium"><span class="theme-icon"></span><span id="themeLabel">Theme</span></button>
+      <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 0120 13a8.001 8.001 0 01-14.317 3L4 14m2-8v5h5m11-5v5h-5" /></svg>
+        Refresh Now</button>
+    </div>
+  </div>
+  <div class="max-w-[1680px] mx-auto px-4 sm:px-6 pb-3 pt-1 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div class="relative flex-1">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+        <input id="searchInput" type="search" placeholder="Search topics, exams, places… e.g. NEET, Lucknow, budget" autocomplete="off"
+          class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-9 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 px-1" aria-label="Clear search">✕</button>
+      </div>
+      <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 select-none px-1">
+        <input id="savedOnlyToggle" type="checkbox" class="rounded border-slate-300 dark:border-slate-700 h-4 w-4" /> 🔖 Saved only
+      </label>
+    </div>
+    <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+  </div>
+</header>
+<main class="max-w-[1680px] mx-auto px-4 sm:px-6 py-5">
+  <section id="highlightsSection" class="hidden mb-5 rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-4 sm:p-5 shadow-sm">
+    <div class="flex items-center gap-2 mb-1"><span class="text-lg">⚡</span><h2 class="font-bold text-base sm:text-lg">60-Second Morning Brief</h2><span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">Top 5 today • read in under a minute</span></div>
+    <p class="text-xs text-indigo-100 mb-3">The biggest stories first — tap a card to jump to its full summary below.</p>
+    <div id="highlightsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3"></div>
+  </section>
+  <div id="emptyBanner" class="hidden mb-5 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 p-4 text-sm text-amber-900 dark:text-amber-200 flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div><p class="font-semibold">No daily briefing has been generated yet.</p>
+    <p class="text-xs opacity-90 mt-0.5">Click <strong>Refresh Now</strong> (needs your <code>CRON_SECRET</code>) or wait for the 6:00 AM IST GitHub Actions trigger.</p></div>
+    <button id="emptyRefreshBtn" type="button" class="self-start sm:self-auto px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Generate Briefing Now</button>
+  </div>
+  <div id="loadingState" class="text-center py-16 text-slate-500 dark:text-slate-400 text-sm">⏳ Waking up the news agent… fetching today’s briefing.</div>
+  <div id="columnsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-start"></div>
+</main>
+<div id="refreshModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+  <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-5">
+    <div class="flex items-center justify-between"><h2 class="text-base font-bold">Manual Briefing Refresh</h2><button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button></div>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter your <code>CRON_SECRET</code> to fetch fresh RSS feeds from the last 24 hours and summarize them with AI. This can take 30–60 seconds on the free tier.</p>
+    <form id="refreshForm" class="mt-4 space-y-3">
+      <div><label for="cronSecretInput" class="block text-xs font-medium mb-1">CRON_SECRET</label>
+      <input id="cronSecretInput" type="password" required autocomplete="off" placeholder="Paste your CRON_SECRET" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" /></div>
+      <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 select-none"><input id="rememberSecretCheckbox" type="checkbox" class="rounded border-slate-300 dark:border-slate-700" /> Remember in this tab session</label>
+      <div id="refreshError" class="hidden rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"></div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelModalBtn" type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button id="submitRefreshBtn" type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-semibold">Run Refresh</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
