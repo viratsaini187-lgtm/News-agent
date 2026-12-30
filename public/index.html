@@ -9,7 +9,33 @@
 tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','-apple-system','Segoe UI','Roboto','sans-serif']}}}};
 (function(){var s=localStorage.getItem('news-agent-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(!s&&d))document.documentElement.classList.add('dark');})();
 </script>
-<style>.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}body{font-family:Inter,system-ui,sans-serif}main{max-width:1440px!important}#statusBadge{display:none!important}#bookmarkCount{background:transparent!important;border:0!important;padding:0!important;color:#94a3b8!important}#columnsGrid>section{background:transparent!important;border:0!important;padding:0!important}#columnsGrid>section>header{padding:0 2px 10px!important}#columnsGrid>section>header>span:last-child{background:transparent!important;border:0!important;color:#94a3b8!important}#columnsGrid article{border:1px solid #e8eaef!important;border-radius:14px!important;box-shadow:none!important;padding:18px!important;background:#fff!important}.dark #columnsGrid article{background:#0f172a!important;border-color:#1e293b!important}#columnsGrid article:hover{border-color:#c7d2fe!important;box-shadow:0 6px 20px rgba(15,23,42,.05)!important}#columnsGrid h3{font-size:19px!important;line-height:1.35!important}#columnsGrid p{font-size:16px!important;line-height:1.7!important;color:#475569}#columnsGrid>section>header h2{font-size:20px!important}#columnsGrid>section>header p{font-size:14px!important}.dark #columnsGrid p{color:#94a3b8}#highlightsSection{background:#fff!important;border:1px solid #e8eaef!important;color:#0f172a!important;box-shadow:none!important}.dark #highlightsSection{background:#0f172a!important;border-color:#1e293b!important;color:#f1f5f9!important}#highlightsSection p{color:#64748b!important}.dark #highlightsSection p{color:#94a3b8!important}#highlightsGrid article{background:#f8fafc!important;border:1px solid #e8eaef!important;color:#0f172a!important}.dark #highlightsGrid article{background:#111827!important;border-color:#1e293b!important;color:#f1f5f9!important}#highlightsGrid h3{font-size:17px!important}#highlightsGrid article p{font-size:15px!important;line-height:1.65!important;color:#64748b!important}.dark #highlightsGrid article p{color:#94a3b8!important}</style>
+<style>.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}body{font-family:Inter,system-ui,sans-serif}main{max-width:1440px!important}#statusBadge{display:none!important}#bookmarkCount{background:transparent!important;border:0!important;padding:0!important;color:#94a3b8!important}#columnsGrid>section{background:transparent!important;border:0!important;padding:0!important}#columnsGrid>section>header{padding:0 2px 10px!important}#columnsGrid>section>header>span:last-child{background:transparent!important;border:0!important;color:#94a3b8!important}#columnsGrid article{border:1px solid #e8eaef!important;border-radius:14px!important;box-shadow:none!important;padding:18px!important;background:#fff!important}.dark #columnsGrid article{background:#0f172a!important;border-color:#1e293b!important}#columnsGrid article:hover{border-color:#c7d2fe!important;box-shadow:0 6px 20px rgba(15,23,42,.05)!important}#columnsGrid h3{font-size:19px!important;line-height:1.35!important}#columnsGrid p{font-size:16px!important;line-height:1.7!important;color:#475569}#columnsGrid>section>header h2{font-size:20px!important}#columnsGrid>section>header p{font-size:14px!important}.dark #columnsGrid p{color:#94a3b8}#highlightsSection{background:#fff!important;border:1px solid #e8eaef!important;color:#0f172a!important;box-shadow:none!important}.dark #highlightsSection{background:#0f172a!important;border-color:#1e293b!important;color:#f1f5f9!important}#highlightsSection p{color:#64748b!important}.dark #highlightsSection p{color:#94a3b8!important}#highlightsGrid article{background:#f8fafc!important;border:1px solid #e8eaef!important;color:#0f172a!important}.dark #highlightsGrid article{background:#111827!important;border-color:#1e293b!important;color:#f1f5f9!important}#highlightsGrid h3{font-size:17px!important}#highlightsGrid article p{font-size:15px!important;line-height:1.65!important;color:#64748b!important}.dark #highlightsGrid article p{color:#94a3b8!important}/* --- dark mode polish --- */
+.dark body{background:#020617!important}
+.dark header{background:rgba(2,6,23,.92)!important;border-bottom-color:#1e293b!important}
+.dark #columnsGrid article{background:#0b1220!important;border-color:#1e293b!important}
+.dark #columnsGrid article:hover{border-color:#334155!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+.dark #columnsGrid h3{color:#f1f5f9!important}
+.dark #columnsGrid p{color:#a8b3c5!important}
+.dark #columnsGrid>section>header h2{color:#f1f5f9!important}
+.dark #columnsGrid>section>header p{color:#7d8aa0!important}
+.dark #columnsGrid>section>header>span:last-child{color:#7d8aa0!important}
+.dark #highlightsSection{background:#0b1220!important;border-color:#1e293b!important;color:#f1f5f9!important}
+.dark #highlightsSection p{color:#a8b3c5!important}
+.dark #highlightsGrid article{background:#0f1a2e!important;border-color:#24344d!important;color:#f1f5f9!important}
+.dark #highlightsGrid article p{color:#a8b3c5!important}
+.dark #highlightsGrid article:hover{border-color:#3b82f6!important}
+.dark #categoryPills button:not(.bg-indigo-600){background:#0b1220!important;border-color:#1e293b!important;color:#cbd5e1!important}
+.dark #categoryPills button:not(.bg-indigo-600):hover{background:#111c30!important}
+.dark input[type=search]{background:#0b1220!important;border-color:#1e293b!important;color:#f1f5f9!important}
+.dark input[type=search]::placeholder{color:#64748b!important}
+.dark #savedOnlyToggle{accent-color:#818cf8}
+.dark #liveStatus{color:#34d399!important}
+.dark #lastUpdatedText{color:#e2e8f0!important}
+.dark #bookmarkCount{color:#94a3b8!important}
+.dark #emptyBanner{background:#1c1917!important;border-color:#44403c!important;color:#fde68a!important}
+.dark #loadingState{color:#94a3b8!important}
+.dark a:hover{color:#a5b4fc!important}
+</style>
 </head>
 <body class="min-h-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
 <header class="sticky top-0 z-30 border-b border-slate-100 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
